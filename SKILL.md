@@ -1,9 +1,9 @@
 ---
 name: xhsfenxi-pro
-version: 2.0.0
+version: 2.1.0
 description: |
-  小红书全链路分析 skill。数据采集（SeleniumBase XHR拦截）+ 博主深度分析（三型分类 + 五层模型 + hsword内核三段论）+ 爆款选题公式（6模型 + 30选题方向）+ 结构化报告 + 黑体Word交付。
-  整合 xhscosmoskill（采集引擎）+ xhsfenxi（分析框架）+ hsword（实战案例库）。
+  小红书全链路分析 skill。数据采集（SeleniumBase XHR拦截）+ 博主深度分析（三型分类 + 温度子分化 + 五层模型 + hsword 内核三段论）+ 爆款选题公式（路线分支 × 6 模型 × 30 选题方向）+ 数据驱动逆向工程 + 黑体 Word 交付（带目录）。
+  v2.1 升级：路线分支（B 治愈系 / B+A 反讽系 / A 荒诞美学 / C 现实策略），新增 reverse_engineer.py 量化模块，build_docx 默认带目录。
 keywords:
   - xiaohongshu
   - 小红书分析
@@ -11,13 +11,23 @@ keywords:
   - 爆款选题公式
   - 三型博主
   - 选题模型
+  - 路线分支
+  - 数据驱动逆向工程
   - Word报告
   - 账号拆解
 ---
 
-# xhs-cosmo — 小红书全链路分析 Skill
+# xhs-cosmo — 小红书全链路分析 Skill v2.1
 
-> 数据采集 × 三型分类 × 内核三段论 × 6模型爆款选题公式 × 黑体Word交付
+> 数据采集 × 三型分类 × **温度子分化** × 内核三段论 × **路线分支 × 6 模型** × **数据驱动逆向工程** × 黑体 Word 交付（带目录）
+
+⭐ **v2.1 升级亮点（2026-05-01）：**
+- ✅ 路线分支：B 治愈系（xixiCharon）/ **B+A 反讽系（张骏）** / A 荒诞美学 / C 现实策略
+- ✅ 新增 `reverse_engineer.py`：量化主题矩阵 / Top10vsBot10 / 反常识 / 温度判断 / 内容结构
+- ✅ 新增 6 个张骏专属模型（病理化命名 / A 像 B 类比 / 荒诞白描 / 节点仪式 / 城市感官反预期 / 流行符号挪用）
+- ✅ 新增改写示例对照表 + 类比库（迁移指南标配）
+- ✅ docx 默认带目录（`build_docx_with_toc.py`）
+- ✅ B+A 温度子分化（治愈 vs 反讽）写入 archetypes.json
 
 ---
 
@@ -27,9 +37,12 @@ keywords:
 LIB_ROOT:    /Users/zezedabaobei/Desktop/cosmocloud/Deeplumen/cosmowork/xiaohongshu_new
 COOKIES:     /Users/zezedabaobei/Desktop/cosmocloud/Deeplumen/cosmowork/shopify-marketing/xhs_cookies.json
 COOKIES_ALT: /Users/zezedabaobei/Desktop/cosmocloud/Deeplumen/cosmowork/xiaohongshu_new/xhs_cookies.json
-DATA_DIR:    xhscosmoskill/data/          (archetypes.json, bloggers.json)
+DATA_DIR:    xhscosmoskill/data/          (archetypes.json v2.1 含温度子分类, bloggers.json)
 HSWORD_REF:  openclaw_cosmo/afa/hsword/   (实战案例库)
-BUILD_DOCX:  xhscosmoskill/scripts/build_docx.py
+BUILD_DOCX:        xhscosmoskill/scripts/build_docx.py            (旧版无目录)
+BUILD_DOCX_TOC:    xhscosmoskill/scripts/build_docx_with_toc.py   (v2.1 默认，带目录)
+REVERSE_ENGINE:    xhscosmoskill/reverse_engineer.py              (v2.1 新增量化模块)
+PROMPT_TEMPLATE:   文档/_PROMPT模板-小红书博主分析.md              (v1.1 配套模板)
 ```
 
 ---
@@ -158,46 +171,91 @@ Step 10 生成 Word（scripts/build_docx.py）
 
 ---
 
-## 数据采集 API
+## 数据采集 + 分析 API（v2.1 推荐用法）
 
 ```python
 import sys
 sys.path.insert(0, "/Users/zezedabaobei/Desktop/cosmocloud/Deeplumen/cosmowork/xiaohongshu_new")
-from xhscosmoskill import XhsClient
-from xhscosmoskill.analyzer import analyze_account, classify_archetype, compute_stats, build_five_layers
-from xhscosmoskill.formula import generate_formula_report
-from xhscosmoskill.archetype_registry import save_blogger, list_archetypes, get_blogger
+from xhscosmoskill import (
+    XhsClient,
+    analyze_with_reverse_engineering,   # v2.1 一站式入口
+    generate_formula_report,
+    detect_temperature,
+    detect_route,
+    save_blogger,
+)
 
 COOKIES = "/Users/zezedabaobei/Desktop/cosmocloud/Deeplumen/cosmowork/shopify-marketing/xhs_cookies.json"
 
+# Step 1: 采集
 with XhsClient(cookies_file=COOKIES, headless=True, scroll_times=10) as xhs:
     notes = xhs.get_user_notes(user_id, limit=50)
-    report = xhs.analyze_account(notes, creator_name=name, mode="full")
+
+# Step 2: 一站式分析（含数据驱动逆向工程 + 路线决策）
+result = analyze_with_reverse_engineering(notes, creator_name=name)
+# result 包含: stats / archetype / five_layers / reverse_engineering / route
+
+# Step 3: 生成路线对应的公式报告
+formula_md = generate_formula_report(
+    notes,
+    creator_name=name,
+    archetype=result["archetype"],
+    temperature=result["reverse_engineering"]["temperature"]["primary"],  # ⭐ v2.1 自动选路线
+)
+```
+
+### 旧版兼容（v2.0 用法仍可用）
+
+```python
+from xhscosmoskill.analyzer import analyze_account, classify_archetype
+from xhscosmoskill.formula import generate_formula_report
+
+with XhsClient() as xhs:
+    notes = xhs.get_user_notes(user_id, limit=50)
+    archetype = classify_archetype(notes)
+    formula_md = generate_formula_report(notes, name, archetype)  # 无 temperature 默认走 B 治愈系
 ```
 
 ---
 
-## 报告生成 API
+## 报告生成 API（v2.1）
 
 | 函数 | 说明 |
 |------|------|
-| `analyze_account(notes, creator_name, mode)` | 主入口，mode: full/formula/snapshot |
+| ⭐ `analyze_with_reverse_engineering(notes, creator_name)` | **v2.1 推荐入口**，返回完整结构化数据 |
+| `analyze_account(notes, creator_name, mode)` | 旧版主入口，mode: full/formula/snapshot |
 | `classify_archetype(notes)` | 三型分类，返回类型+置信度 |
 | `build_five_layers(notes, archetype)` | 五层账号模型 |
 | `compute_stats(notes)` | 基础统计 |
-| `generate_formula_report(notes, creator_name, archetype)` | 生成爆款选题公式报告 |
+| `generate_formula_report(notes, creator_name, archetype, temperature=None)` | ⭐ v2.1 路线分支版，可传温度自动选路线 |
+| ⭐ `full_reverse_engineering(notes)` | **v2.1 新增**，主题矩阵 / Top10vsBot10 / 反常识 / 温度 / 内容结构 |
+| ⭐ `detect_temperature(notes)` | **v2.1 新增**，治愈/反讽/锋利温度判断 |
+| ⭐ `detect_route(archetype, temperature)` | **v2.1 新增**，路线决策 (B_HEALING/BA_IRONY/A/C) |
+| ⭐ `theme_matrix(notes)` | **v2.1 新增**，主题表现矩阵 |
+| ⭐ `top_vs_bottom(notes, n=10)` | **v2.1 新增**，Top n vs Bottom n 标题特征对比 |
 
 ---
 
-## Word 生成
+## Word 生成（v2.1 默认带目录）
 
 ```python
-# 单命令生成黑体Word
+# v2.1 推荐：带目录版本
+python3 scripts/build_docx_with_toc.py <md_path> <out_path> <title> <subtitle>
+
+# 旧版兼容：无目录版本
 python3 scripts/build_docx.py <md_path> <out_path> <title> <subtitle>
 ```
 
 或在代码中：
 ```python
+# v2.1 默认（自动注入 Word TOC 字段 + 静态可点击目录 + 书签）
+import sys
+sys.path.insert(0, ".../xhscosmoskill/scripts")
+from build_docx_with_toc import build_word_with_toc
+build_word_with_toc(md_path="/tmp/report.md", out_path="/tmp/report.docx",
+                    title="张骏", subtitle="深度分析报告 v3.5")
+
+# 旧版（无目录）
 from xhscosmoskill.scripts.build_docx import build_word
 build_word(md_path="/tmp/report.md", out_path="/tmp/report.docx",
            title="xixiCharon", subtitle="爆款选题公式")
@@ -275,15 +333,33 @@ from xhscosmoskill.archetype_registry import (
 
 ## 已分析博主档案
 
-| 博主 | 类型 | 最高赞 | 均赞 | 分析日期 |
-|------|------|--------|------|---------|
-| xixiCharon | B+A | 10万+ | 3,148 | 2026-04-23 |
+| 博主 | 类型 | 温度子类 | 最高赞 | 均赞 | 爆款率 | 分析日期 | 版本 |
+|------|------|---------|--------|------|--------|---------|------|
+| xixiCharon | B+A | 治愈系 | 10万+ | 3,148 | — | 2026-04-23 | v2.0 |
+| 张骏 | B+A | **反讽系** | 68k | 12,553 | **46%** | 2026-05-01 | **v3.5** |
 
 *更多博主将在 `/xhsfx` 调用后自动写入 data/bloggers.json*
 
 ---
 
-*整合自 xhscosmoskill v1.0 + xhsfenxi v2.1 + hsword实战案例 · 版本 2.0.0 · 2026-04-23*
+*整合自 xhscosmoskill v1.0 + xhsfenxi v2.1 + hsword实战案例 · 版本 2.1.0 · 2026-05-01*
+
+---
+
+## v2.0 → v2.1 升级日志（2026-05-01）
+
+| # | 升级项 | 来源 |
+|---|------|------|
+| 1 | `formula.py` 添加路线分支（4 路线 × 6 模型）| 张骏 v3 误判教训 |
+| 2 | 新增 `BA_IRONY_MODELS`（张骏专属 6 模型）| 张骏 v3.5 实战 |
+| 3 | 新增 `reverse_engineer.py`（量化数据驱动模块）| 张骏 v3 手写代码固化 |
+| 4 | `analyzer.py` 新增 `analyze_with_reverse_engineering()`（一站式入口）| 整合 |
+| 5 | `archetypes.json` 新增 B+A 温度子分化 + 温度分类法 | 张骏 vs xixi 对比沉淀 |
+| 6 | 新增 `build_docx_with_toc.py` 作为默认 Word 生成器 | 用户要求 |
+| 7 | 新增 `detect_temperature()` 自动判断治愈/反讽/锋利 | reverse_engineer 模块 |
+| 8 | 新增改写示例 + 类比库（迁移指南标配）| PROMPT 模板 v1.1 |
+| 9 | 新增 3 种内容结构推断（反预期/类比/奇观）| 张骏 v3.5 实战 |
+| 10 | `__init__.py` 暴露 v2.1 全部新接口（29 个符号）| API 完整性 |
 
 ---
 

@@ -283,6 +283,8 @@ def analyze_account(
         notes       — XhsClient.get_user_notes() 的返回值
         creator_name — 博主名称
         mode        — 'full' 完整报告 | 'formula' 只输出选题公式 | 'snapshot' 快速摘要
+
+    ⭐ v2.1：full 模式自动调用 reverse_engineer 模块附加数据驱动逆向工程数据
     """
     stats = compute_stats(notes)
     archetype = classify_archetype(notes)
@@ -293,6 +295,37 @@ def analyze_account(
     if mode == "formula":
         return _render_formula(creator_name, stats, archetype, five)
     return _render_full_report(creator_name, stats, archetype, five)
+
+
+def analyze_with_reverse_engineering(notes: List[Any], creator_name: str = "未知博主") -> Dict[str, Any]:
+    """
+    ⭐ v2.1 新增：返回完整结构化数据（含 reverse_engineering 数据驱动洞察）
+
+    返回字典包含：
+    - stats: 基础统计
+    - archetype: 三型分类
+    - five_layers: 五层模型
+    - reverse_engineering: 主题矩阵 / Top10vsBottom10 / 反常识 / 温度 / 内容结构
+    - route: 公式生成器路线决策（B_HEALING / BA_IRONY / A / C）
+    """
+    from .reverse_engineer import full_reverse_engineering
+    from .formula import detect_route
+
+    stats = compute_stats(notes)
+    archetype = classify_archetype(notes)
+    five = build_five_layers(notes, archetype)
+    reverse = full_reverse_engineering(notes)
+    route = detect_route(archetype, reverse["temperature"]["primary"])
+
+    return {
+        "creator_name": creator_name,
+        "stats": stats,
+        "archetype": archetype,
+        "five_layers": five,
+        "reverse_engineering": reverse,
+        "route": route,
+        "_meta": {"version": "v2.1", "engine": "xhsfenxi-pro"},
+    }
 
 
 # ── 渲染函数 ──────────────────────────────────────────────────
