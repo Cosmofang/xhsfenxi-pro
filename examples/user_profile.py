@@ -6,8 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from xhscosmoskill import XhsClient
 
-# 井越的用户 ID
-USER_ID = "5b07eb49e8ac2b5fe1e7de09"
+# A 荒诞美学代表的用户 ID
+USER_ID = "USER_ID_HEX_HERE"
 
 with XhsClient(scroll_times=8) as xhs:
     print(f"抓取用户主页: {USER_ID}")

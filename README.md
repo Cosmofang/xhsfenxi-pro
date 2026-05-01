@@ -51,7 +51,7 @@ with XhsClient() as xhs:
     notes = xhs.search("咖啡", limit=20)
 
     # 获取用户所有笔记
-    notes = xhs.get_user_notes("5b07eb49e8ac2b5fe1e7de09", limit=50)
+    notes = xhs.get_user_notes("USER_ID_HEX_HERE", limit=50)
 
     # 获取单篇详情（正文 + 评论）
     note = xhs.get_note_detail("https://www.xiaohongshu.com/explore/xxx")
@@ -93,8 +93,8 @@ notes = xhs.search("咖啡", limit=30)
 获取用户主页所有笔记。`user_id` 是 URL 中的 hex 字符串。
 
 ```python
-# URL: xiaohongshu.com/user/profile/5b07eb49e8ac2b5fe1e7de09
-notes = xhs.get_user_notes("5b07eb49e8ac2b5fe1e7de09", limit=100)
+# URL: xiaohongshu.com/user/profile/USER_ID_HEX_HERE
+notes = xhs.get_user_notes("USER_ID_HEX_HERE", limit=100)
 ```
 
 ---

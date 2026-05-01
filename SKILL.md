@@ -1,9 +1,9 @@
 ---
 name: xhsfenxi-pro
-version: 2.1.0
+version: 2.1.1
 description: |
   小红书全链路分析 skill。数据采集（SeleniumBase XHR拦截）+ 博主深度分析（三型分类 + 温度子分化 + 五层模型 + hsword 内核三段论）+ 爆款选题公式（路线分支 × 6 模型 × 30 选题方向）+ 数据驱动逆向工程 + 黑体 Word 交付（带目录）。
-  v2.1 升级：路线分支（B 治愈系 / B+A 反讽系 / A 荒诞美学 / C 现实策略），新增 reverse_engineer.py 量化模块，build_docx 默认带目录。
+  v2.1.1 隐私清理版：纯方法论库，不携带任何已分析博主的具体数据。
 keywords:
   - xiaohongshu
   - 小红书分析
@@ -22,9 +22,9 @@ keywords:
 > 数据采集 × 三型分类 × **温度子分化** × 内核三段论 × **路线分支 × 6 模型** × **数据驱动逆向工程** × 黑体 Word 交付（带目录）
 
 ⭐ **v2.1 升级亮点（2026-05-01）：**
-- ✅ 路线分支：B 治愈系（xixiCharon）/ **B+A 反讽系（张骏）** / A 荒诞美学 / C 现实策略
+- ✅ 路线分支：B 治愈系（B 治愈系代表）/ **B+A 反讽系（B+A 反讽系代表）** / A 荒诞美学 / C 现实策略
 - ✅ 新增 `reverse_engineer.py`：量化主题矩阵 / Top10vsBot10 / 反常识 / 温度判断 / 内容结构
-- ✅ 新增 6 个张骏专属模型（病理化命名 / A 像 B 类比 / 荒诞白描 / 节点仪式 / 城市感官反预期 / 流行符号挪用）
+- ✅ 新增 6 个B+A 反讽系专属模型（病理化命名 / A 像 B 类比 / 荒诞白描 / 节点仪式 / 城市感官反预期 / 流行符号挪用）
 - ✅ 新增改写示例对照表 + 类比库（迁移指南标配）
 - ✅ docx 默认带目录（`build_docx_with_toc.py`）
 - ✅ B+A 温度子分化（治愈 vs 反讽）写入 archetypes.json
@@ -66,20 +66,20 @@ PROMPT_TEMPLATE:   文档/_PROMPT模板-小红书博主分析.md              (v
 ### Type A — 荒诞美学型
 - **内核：** 荒诞幽默包裹哲学内核，品牌符号统一（如"（劲爆）"）
 - **公式：** 荒诞场景 × 品牌符号 × 哲思轻量化 → 审美共鸣
-- **代表：** 井越
+- **代表：** A 荒诞美学代表
 
 ### Type B — 共鸣命名型
 - **内核：** 私人经历 → 普世命题，给模糊情绪命名，`*` 号品牌符号
 - **公式：** 私人场景 × 命题化 × 诗意命名 × `*` 印章 → 普世共鸣
-- **代表：** xixiCharon、橘一橙NiceFriend
+- **代表：** B 治愈系代表、B 共鸣命名代表
 
 ### Type C — 现实策略型
 - **内核：** 打破潜规则，提供可执行向上策略，反体面表达
 - **公式：** 困境 → 说破规则 → 提供策略 → 爽感执行
-- **代表：** 丑穷女孩陈浪浪
+- **代表：** C 现实策略代表
 
 ### 混合型（最强组合）
-- **B+A：** 既"给情绪命名"又"有审美质感" — xixiCharon
+- **B+A：** 既"给情绪命名"又"有审美质感" — B 治愈系代表
 - **B+C：** 既"懂你"又"告诉你下一步怎么做"
 
 ---
@@ -253,12 +253,12 @@ import sys
 sys.path.insert(0, ".../xhscosmoskill/scripts")
 from build_docx_with_toc import build_word_with_toc
 build_word_with_toc(md_path="/tmp/report.md", out_path="/tmp/report.docx",
-                    title="张骏", subtitle="深度分析报告 v3.5")
+                    title="B+A 反讽系代表", subtitle="深度分析报告 v3.5")
 
 # 旧版（无目录）
 from xhscosmoskill.scripts.build_docx import build_word
 build_word(md_path="/tmp/report.md", out_path="/tmp/report.docx",
-           title="xixiCharon", subtitle="爆款选题公式")
+           title="B 治愈系代表", subtitle="爆款选题公式")
 ```
 
 ---
@@ -320,9 +320,9 @@ from xhscosmoskill.archetype_registry import (
 ## 参考资源
 
 - **实战案例库（hsword）：** `openclaw_cosmo/afa/hsword/`
-  - 井越（Type A）：荒诞美学型完整报告 + 爆款公式
-  - 橘一橙NiceFriend（Type B）：共鸣命名型完整报告 + 爆款公式
-  - 丑穷女孩陈浪浪（Type C）：现实策略型完整报告 + 爆款公式
+  - A 荒诞美学代表（Type A）：荒诞美学型完整报告 + 爆款公式
+  - B 共鸣命名代表（Type B）：共鸣命名型完整报告 + 爆款公式
+  - C 现实策略代表（Type C）：现实策略型完整报告 + 爆款公式
   - 选题公式学习-综合版：双系统 + 混合公式 + 6种标题公式
 - **分析框架参考：** `references/workflow.md`
 - **报告模板：** `references/templates.md`
@@ -333,12 +333,14 @@ from xhscosmoskill.archetype_registry import (
 
 ## 已分析博主档案
 
-| 博主 | 类型 | 温度子类 | 最高赞 | 均赞 | 爆款率 | 分析日期 | 版本 |
-|------|------|---------|--------|------|--------|---------|------|
-| xixiCharon | B+A | 治愈系 | 10万+ | 3,148 | — | 2026-04-23 | v2.0 |
-| 张骏 | B+A | **反讽系** | 68k | 12,553 | **46%** | 2026-05-01 | **v3.5** |
+`data/bloggers.json` 在分发版本中为空。每次 `/xhsfx` 调用后会自动追加你自己分析的博主。
 
-*更多博主将在 `/xhsfx` 调用后自动写入 data/bloggers.json*
+```json
+{
+  "_meta": {"total": 0, "last_updated": null},
+  "bloggers": []
+}
+```
 
 ---
 
@@ -350,15 +352,15 @@ from xhscosmoskill.archetype_registry import (
 
 | # | 升级项 | 来源 |
 |---|------|------|
-| 1 | `formula.py` 添加路线分支（4 路线 × 6 模型）| 张骏 v3 误判教训 |
-| 2 | 新增 `BA_IRONY_MODELS`（张骏专属 6 模型）| 张骏 v3.5 实战 |
-| 3 | 新增 `reverse_engineer.py`（量化数据驱动模块）| 张骏 v3 手写代码固化 |
+| 1 | `formula.py` 添加路线分支（4 路线 × 6 模型）| B+A 反讽系代表 v3 误判教训 |
+| 2 | 新增 `BA_IRONY_MODELS`（B+A 反讽系专属 6 模型）| B+A 反讽系 v3.5 实战 |
+| 3 | 新增 `reverse_engineer.py`（量化数据驱动模块）| B+A 反讽系代表 v3 手写代码固化 |
 | 4 | `analyzer.py` 新增 `analyze_with_reverse_engineering()`（一站式入口）| 整合 |
-| 5 | `archetypes.json` 新增 B+A 温度子分化 + 温度分类法 | 张骏 vs xixi 对比沉淀 |
+| 5 | `archetypes.json` 新增 B+A 温度子分化 + 温度分类法 | B+A 反讽系代表 vs B 治愈系 对比沉淀 |
 | 6 | 新增 `build_docx_with_toc.py` 作为默认 Word 生成器 | 用户要求 |
 | 7 | 新增 `detect_temperature()` 自动判断治愈/反讽/锋利 | reverse_engineer 模块 |
 | 8 | 新增改写示例 + 类比库（迁移指南标配）| PROMPT 模板 v1.1 |
-| 9 | 新增 3 种内容结构推断（反预期/类比/奇观）| 张骏 v3.5 实战 |
+| 9 | 新增 3 种内容结构推断（反预期/类比/奇观）| B+A 反讽系 v3.5 实战 |
 | 10 | `__init__.py` 暴露 v2.1 全部新接口（29 个符号）| API 完整性 |
 
 ---

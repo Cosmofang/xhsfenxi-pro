@@ -10,7 +10,7 @@ analyzer.py — 小红书博主分析引擎
     with XhsClient() as xhs:
         notes = xhs.get_user_notes("user_id", limit=50)
 
-    report = analyze_account(notes, creator_name="xixiCharon")
+    report = analyze_account(notes, creator_name="B 治愈系代表")
     print(report)
 """
 

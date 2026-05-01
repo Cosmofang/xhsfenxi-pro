@@ -9,7 +9,7 @@ build_docx.py — 通用黑体 Word 生成器
 用法（Python）：
     from xhscosmoskill.scripts.build_docx import build_word
     build_word("/tmp/report.md", "/tmp/report.docx",
-               title="xixiCharon", subtitle="爆款选题公式")
+               title="B 治愈系代表", subtitle="爆款选题公式")
 """
 import re
 import sys

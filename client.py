@@ -8,7 +8,7 @@ XhsClient — 小红书数据抓取 + 分析客户端
 
     with XhsClient() as xhs:
         notes = xhs.search("咖啡", limit=30)
-        user_notes = xhs.get_user_notes("5b07eb49e8ac2b5fe1e7de09")
+        user_notes = xhs.get_user_notes("USER_ID_HEX_HERE")
         report = xhs.analyze_account(user_notes, creator_name="博主名")
         detail = xhs.get_note_detail("https://www.xiaohongshu.com/explore/xxx")
 """

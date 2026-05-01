@@ -1,26 +1,26 @@
 """
 formula.py — 爆款选题公式生成器 v2.1
 
-⭐ v2.1 升级（2026-05-01，基于张骏 v3.5 漏诊教训）：
+⭐ v2.1 升级（2026-05-01，基于B+A 反讽系 v3.5 漏诊教训）：
 1. 添加路线分支：根据 archetype + temperature 自动选 B/B+A 反讽/A/C 路线
-2. 新增 BA_IRONY_MODELS（张骏路线 6 模型：城市感官反预期 / 群体病理化 / A 像 B 类比 / 流行符号挪用 / 荒诞白描 / 节点仪式）
+2. 新增 BA_IRONY_MODELS（B+A 反讽系路线 6 模型：城市感官反预期 / 群体病理化 / A 像 B 类比 / 流行符号挪用 / 荒诞白描 / 节点仪式）
 3. 隐形公式按路线分化（治愈系 vs 反讽系 vs 锋利系）
 4. 30 选题方向按路线分化
 5. 改写示例 + 类比库（PROMPT 模板 v1.1 第五节标配）
 6. 3 种内容结构推断（反预期开场 / 类比观点 / 城市奇观）
 
-向后兼容：旧调用方式（不带 temperature）默认走 B 治愈系（xixiCharon 路线）。
+向后兼容：旧调用方式（不带 temperature）默认走 B 治愈系（B 治愈系路线）。
 
 用法：
     from xhscosmoskill.formula import generate_formula_report
-    md = generate_formula_report(notes, "张骏", archetype, temperature="反讽")
+    md = generate_formula_report(notes, "B+A 反讽系代表", archetype, temperature="反讽")
 """
 from __future__ import annotations
 from typing import List, Any, Dict, Optional
 import re
 
 
-# ── B 治愈系（xixiCharon 路线）6 模型 ───────────────────────────
+# ── B 治愈系（B 治愈系路线）6 模型 ───────────────────────────
 
 B_HEALING_MODELS = [
     {
@@ -104,7 +104,7 @@ B_HEALING_MODELS = [
 ]
 
 
-# ── B+A 反讽系（张骏路线）6 模型 ⭐ v2.1 新增 ───────────────────
+# ── B+A 反讽系（B+A 反讽系路线）6 模型 ⭐ v2.1 新增 ───────────────────
 
 BA_IRONY_MODELS = [
     {
@@ -121,7 +121,7 @@ BA_IRONY_MODELS = [
         "themes": ["留学生活", "初到异地", "签证/通勤/外卖", "文化反差", "归国前回望"],
     },
     {
-        "id": "M2", "name": "群体主语病理化命名型", "tag": "张骏最招牌",
+        "id": "M2", "name": "群体主语病理化命名型", "tag": "B+A 反讽系最招牌技",
         "formula": "[群体主语] + [日常症状] + 的原因是 / 其实是 + [荒诞解释]",
         "mechanism": "把群体的日常状态病理化命名（人=机器/患者/症状），双重满足「我有名字了」",
         "templates": [
@@ -192,7 +192,7 @@ BA_IRONY_MODELS = [
 
 A_MODELS = [
     {
-        "id": "A1", "name": "地点 + 反差动作", "tag": "井越招牌",
+        "id": "A1", "name": "地点 + 反差动作", "tag": "A 荒诞美学招牌技",
         "formula": "[地点的宏大] × [动作的日常] = 反差萌",
         "mechanism": "宏大地点 × 超日常行为 = 喜剧错位",
         "templates": [
@@ -242,7 +242,7 @@ A_MODELS = [
 
 C_MODELS = [
     {
-        "id": "C1", "name": "反常识冲突型", "tag": "陈浪浪招牌",
+        "id": "C1", "name": "反常识冲突型", "tag": "C 现实策略招牌技",
         "formula": "[反常识断言] + [说破规则] + [可执行结论]",
         "mechanism": "用冲突词夺话语权，再说破现实",
         "templates": [
@@ -339,7 +339,7 @@ def detect_route(archetype: Dict, temperature: Optional[str] = None) -> str:
         return "C"
     # B 型默认治愈系，但若是 B+A 混合则建议反讽路线
     if "+A" in typ or "A+" in typ:
-        # 混合型默认走反讽（更可能是张骏式），但允许 temperature 覆盖
+        # 混合型默认走反讽（更可能是B+A 反讽系），但允许 temperature 覆盖
         return "BA_IRONY"
     return "B_HEALING"
 
@@ -376,12 +376,12 @@ INVISIBLE_FORMULAS = {
     ],
     "A": [
         ("反差是核心机制", "宏大地点 × 日常动作 = 喜剧反差。再小的动作放进再大的地方就成立。"),
-        ("品牌符号必须统一", "井越的『（劲爆）』、xixi 的 `*`、张骏的极简短句——A 型必须有。"),
+        ("品牌符号必须统一", "A 荒诞美学代表的『（劲爆）』、B 治愈系的 `*`、B+A 反讽系代表的极简短句——A 型必须有。"),
         ("文学化命名 > 信息描述", "不写『北海道很美』，写『北海道有爵士乐般的冬日』。"),
         ("荒诞 × 认真叙述 = 喜剧", "把荒唐事当正经事讨论。"),
     ],
     "C": [
-        ("自我命名先夺话语权", "『丑穷女孩』『普女』——自嘲式标签 + 破除羞耻。"),
+        ("自我命名先夺话语权", "『反向命名标签』『普女』——自嘲式标签 + 破除羞耻。"),
         ("说破现实 > 鸡汤治愈", "不讲『努力就行』，讲『资源/包装/关系/信息差共同作用』。"),
         ("给爽感出口", "不止说破规则，还要给可执行动作。"),
         ("反伪精致是金矿", "中产滤镜越厚，普通人越渴望被解套。"),
@@ -538,7 +538,7 @@ REWRITE_EXAMPLES = {
     "C": [
         ("我想找好工作", "没有学历的人，怎么进大厂"),
         ("我没钱", "对普通人来说，包装比能力更重要"),
-        ("我容貌焦虑", "丑穷女孩怎么在职场里拿回主动权"),
+        ("我容貌焦虑", "普通女生怎么在职场里拿回主动权"),
     ],
 }
 
@@ -599,10 +599,10 @@ CORE_FORMULAS = {
 }
 
 ROUTE_NAMES = {
-    "B_HEALING": "B 治愈系（xixiCharon 路线）",
-    "BA_IRONY": "B+A 反讽系（张骏路线）",
-    "A": "A 荒诞美学型（井越路线）",
-    "C": "C 现实策略型（陈浪浪路线）",
+    "B_HEALING": "B 治愈系（B 治愈系路线）",
+    "BA_IRONY": "B+A 反讽系（B+A 反讽系路线）",
+    "A": "A 荒诞美学型（A 荒诞美学路线）",
+    "C": "C 现实策略型（C 现实策略路线）",
 }
 
 ROUTE_TAGLINES = {
