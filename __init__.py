@@ -72,4 +72,4 @@ __all__ = [
     # Utils
     "check_cookies", "get_best_cookies", "print_cookie_status",
 ]
-__version__ = "2.1.1"
+__version__ = "2.1.2"
